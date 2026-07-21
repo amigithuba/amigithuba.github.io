@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>転職活動トラッカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f0f;--bg2:#161616;--bg3:#1e1e1e;--bg4:#252525;--bg5:#2d2d2d;
+  --gold:#d4a853;--gold-l:#e8c47a;--gold-dim:rgba(212,168,83,0.15);--bd:rgba(212,168,83,0.12);
+  --t1:#f2ede3;--t2:#ccc5b5;--t3:#9e9688;--t4:#6e6a62;
+  --green:#6fcf97;--green-bg:rgba(111,207,151,0.1);
+  --blue:#56b4e9;--blue-bg:rgba(86,180,233,0.1);
+  --orange:#f2a65a;--orange-bg:rgba(242,166,90,0.1);
+  --red:#e87c7c;--red-bg:rgba(232,124,124,0.1);
+  --purple:#b39ddb;--purple-bg:rgba(179,157,219,0.1);
+  --fn:'Noto Sans JP',sans-serif;--fm:'DM Mono',monospace;
+  --r:10px;--r-sm:6px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--fn);font-weight:300;line-height:1.7;overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+button{cursor:pointer;font-family:var(--fn);border:none;outline:none}
+input,textarea,select{font-family:var(--fn);outline:none;border:none}
+
+/* ===== LAYOUT ===== */
+#app{display:flex;min-height:100vh}
+
+/* ===== SIDEBAR ===== */
+#sidebar{
+  width:220px;flex-shrink:0;background:var(--bg2);border-right:0.5px solid var(--bd);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;
+}
+.sb-logo{padding:1.6rem 1.4rem 1.2rem;border-bottom:0.5px solid var(--bd)}
+.sb-logo-title{font-family:var(--fm);font-size:.7rem;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.sb-logo-sub{font-size:.72rem;color:var(--t4);margin-top:.25rem}
+.sb-nav{flex:1;padding:1rem 0;overflow-y:auto}
+.sb-section{padding:.4rem 1rem .2rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--t4)}
+.sb-item{
+  display:flex;align-items:center;gap:.75rem;padding:.65rem 1.4rem;
+  font-size:.82rem;color:var(--t3);text-decoration:none;cursor:pointer;
+  transition:all .2s;border-left:2px solid transparent;
+}
+.sb-item:hover{color:var(--t2);background:var(--bg3)}
+.sb-item.active{color:var(--gold);background:var(--gold-dim);border-left-color:var(--gold)}
+.sb-icon{font-size:1rem;width:20px;text-align:center}
+.sb-footer{padding:1rem 1.4rem;border-top:0.5px solid var(--bd)}
+.sb-user{display:flex;align-items:center;gap:.8rem}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold-dim);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--gold)}
+.sb-user-name{font-size:.78rem;color:var(--t2)}
+.sb-user-status{font-size:.65rem;color:var(--t4)}
+
+/* ===== MAIN ===== */
+#main{margin-left:220px;flex:1;min-width:0}
+.page{display:none;padding:2rem 2.4rem;min-height:100vh}
+.page.active{display:block}
+
+/* ===== TOP BAR ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}
+.topbar-title{font-size:1.3rem;font-weight:400;color:var(--t1)}
+.topbar-sub{font-size:.75rem;color:var(--t4);margin-top:.2rem}
+.topbar-actions{display:flex;gap:.75rem;align-items:center}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.1rem;border-radius:var(--r-sm);font-size:.8rem;font-weight:400;transition:all .2s}
+.btn-primary{background:var(--gold);color:#0f0f0f}
+.btn-primary:hover{background:var(--gold-l)}
+.btn-ghost{background:transparent;color:var(--t3);border:0.5px solid var(--bd)}
+.btn-ghost:hover{color:var(--t1);border-color:var(--gold);background:var(--gold-dim)}
+.btn-sm{padding:.35rem .75rem;font-size:.75rem}
+.btn-danger{background:var(--red-bg);color:var(--red);border:0.5px solid rgba(232,124,124,0.2)}
+.btn-danger:hover{background:rgba(232,124,124,0.2)}
+
+/* ===== CARDS ===== */
+.card{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.4rem}
+.card-sm{padding:1rem}
+
+/* ===== STATS GRID ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.2rem 1.4rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.red::before{background:var(--red)}
+.stat-label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);margin-bottom:.5rem}
+.stat-value{font-family:var(--fm);font-size:2rem;font-weight:300;color:var(--t1);line-height:1}
+.stat-sub{font-size:.72rem;color:var(--t4);margin-top:.4rem}
+.stat-trend{display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;padding:.2rem .5rem;border-radius:20px;margin-top:.5rem}
+.stat-trend.up{background:var(--green-bg);color:var(--green)}
+.stat-trend.down{background:var(--red-bg);color:var(--red)}
+
+/* ===== CHARTS ===== */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.chart-wrap{position:relative}
+.chart-title{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:1rem}
+
+/* ===== ACTIVITY HEATMAP ===== */
+.heatmap-grid{display:flex;gap:3px;flex-wrap:wrap}
+.hm-cell{width:13px;height:13px;border-radius:2px;background:var(--bg4);cursor:pointer;transition:transform .15s;position:relative}
+.hm-cell:hover{transform:scale(1.3);z-index:1}
+.hm-cell.l1{background:rgba(212,168,83,0.2)}
+.hm-cell.l2{background:rgba(212,168,83,0.45)}
+.hm-cell.l3{background:rgba(212,168,83,0.7)}
+.hm-cell.l4{background:var(--gold)}
+.hm-months{display:flex;gap:3px;margin-bottom:4px;padding-left:0}
+.hm-month-label{font-size:.6rem;color:var(--t4);font-family:var(--fm)}
+.hm-days{display:flex;flex-direction:column;gap:3px;margin-right:6px}
+.hm-day-label{font-size:.6rem;color:var(--t4);font-family:var(--fm);height:13px;line-height:13px}
+
+/* ===== RECENT ACTIVITY ===== */
+.activity-list{display:flex;flex-direction:column;gap:.6rem}
+.activity-item{display:flex;align-items:flex-start;gap:.9rem;padding:.75rem;background:var(--bg3);border-radius:var(--r-sm);border:0.5px solid var(--bd)}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.4rem}
+.activity-dot.applied{background:var(--blue)}
+.activity-dot.interview{background:var(--green)}
+.activity-dot.offer{background:var(--gold)}
+.activity-dot.rejected{background:var(--red)}
+.activity-dot.prep{background:var(--purple)}
+.activity-text{font-size:.8rem;color:var(--t2);line-height:1.5}
+.activity-time{font-size:.68rem;color:var(--t4);font-family:var(--fm)}
+
+/* ===== KANBAN ===== */
+.kanban-wrap{overflow-x:auto;padding-bottom:1rem}
+.kanban-board{display:flex;gap:1rem;min-width:max-content;align-items:flex-start}
+.kanban-col{width:280px;background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);flex-shrink:0}
+.kanban-col-header{padding:1rem 1.2rem .8rem;border-bottom:0.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.kanban-col-title{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.kanban-col-title.wishlist{color:var(--t3)}
+.kanban-col-title.applied{color:var(--blue)}
+.kanban-col-title.interview{color:var(--green)}
+.kanban-col-title.offer{color:var(--gold)}
+.kanban-col-title.rejected{color:var(--red)}
+.kanban-count{font-family:var(--fm);font-size:.72rem;padding:.2rem .5rem;border-radius:20px;background:var(--bg4);color:var(--t4)}
+.kanban-cards{padding:.8rem;display:flex;flex-direction:column;gap:.7rem;min-height:100px}
+.job-card{background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r-sm);padding:1rem;cursor:grab;transition:all .2s;position:relative}
+.job-card:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.job-card.dragging{opacity:.5;cursor:grabbing}
+.job-card-company{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:.3rem}
+.job-card-title{font-size:.88rem;color:var(--t1);font-weight:400;margin-bottom:.5rem}
+.job-card-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem}
+.tag{font-size:.65rem;padding:.2rem .5rem;border-radius:20px;background:var(--bg4);color:var(--t4)}
+.tag.salary{background:var(--green-bg);color:var(--green)}
+.tag.remote{background:var(--blue-bg);color:var(--blue)}
+.tag.priority-high{background:rgba(232,124,124,0.12);color:var(--red)}
+.job-card-footer{display:flex;align-items:center;justify-content:space-between}
+.job-card-date{font-family:var(--fm);font-size:.65rem;color:var(--t4)}
+.job-card-actions{display:flex;gap:.4rem}
+.icon-btn{background:transparent;color:var(--t4);padding:.2rem;border-radius:4px;font-size:.8rem;transition:color .15s}
+.icon-btn:hover{color:var(--gold)}
+.add-card-btn{width:100%;padding:.6rem;background:transparent;color:var(--t4);font-size:.78rem;border:0.5px dashed var(--bd);border-radius:var(--r-sm);margin:.8rem;width:calc(100% - 1.6rem);transition:all .2s}
+.add-card-btn:hover{color:var(--gold);border-color:var(--gold);background:var(--gold-dim)}
+
+/* ===== INTERVIEW PREP ===== */
+.prep-layout{display:grid;grid-template-columns:240px 1fr;gap:1.5rem}
+.prep-categories{display:flex;flex-direction:column;gap:.5rem}
+.prep-cat{padding:.7rem 1rem;border-radius:var(--r-sm);background:var(--bg2);border:0.5px solid var(--bd);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:space-between}
+.prep-cat:hover{border-color:var(--gold);background:var(--gold-dim)}
+.prep-cat.active{border-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+.prep-cat-name{font-size:.82rem}
+.prep-cat-count{font-family:var(--fm);font-size:.7rem;color:var(--t4)}
+.prep-content{}
+.prep-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.prep-title{font-size:1rem;color:var(--t1)}
+.question-list{display:flex;flex-direction:column;gap:.75rem}
+.question-item{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);overflow:hidden;transition:border-color .2s}
+.question-item:hover{border-color:rgba(212,168,83,0.3)}
+.question-q{padding:1rem 1.2rem;display:flex;align-items:flex-start;gap:1rem;cursor:pointer}
+.question-num{font-family:var(--fm);font-size:.7rem;color:var(--gold);flex-shrink:0;margin-top:.15rem}
+.question-text{font-size:.85rem;color:var(--t1);flex:1}
+.question-toggle{font-size:.8rem;color:var(--t4);transition:transform .25s}
+.question-toggle.open{transform:rotate(180deg)}
+.question-ans{display:none;padding:0 1.2rem 1rem 2.8rem;border-top:0.5px solid var(--bd)}
+.question-ans.open{display:block}
+.question-ans-text{font-size:.82rem;color:var(--t3);line-height:1.8;margin-top:.8rem;white-space:pre-wrap}
+.question-ans-actions{display:flex;gap:.6rem;margin-top:.8rem}
+.practice-mode{background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.5rem;margin-bottom:1.5rem}
+.practice-mode-title{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+.practice-question{font-size:1rem;color:var(--t1);margin-bottom:1rem;line-height:1.6}
+.practice-input{width:100%;background:var(--bg4);border:0.5px solid var(--bd);border-radius:var(--r-sm);padding:.8rem 1rem;color:var(--t1);font-size:.85rem;resize:vertical;min-height:120px;transition:border-color .2s}
+.practice-input:focus{border-color:var(--gold)}
+.practice-actions{display:flex;gap:.75rem;margin-top:.75rem;justify-content:flex-end}
+.timer-badge{font-family:var(--fm);font-size:.82rem;padding:.4rem .8rem;background:var(--bg4);border-radius:var(--r-sm);color:var(--gold)}
+
+/* ===== CALENDAR ===== */
+.cal-layout{display:grid;grid-template-columns:1fr 300px;gap:1.5rem}
+.cal-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.cal-nav{display:flex;align-items:center;gap:.5rem}
+.cal-nav-btn{background:var(--bg3);border:0.5px solid var(--bd);color:var(--t3);width:30px;height:30px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.cal-nav-btn:hover{border-color:var(--gold);color:var(--gold)}
+.cal-month{font-size:1.1rem;color:var(--t1);font-weight:400;min-width:120px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-header{text-align:center;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);padding:.4rem 0;font-family:var(--fm)}
+.cal-day{
+  aspect-ratio:1;border-radius:var(--r-sm);background:var(--bg3);border:0.5px solid transparent;
+  display:flex;flex-direction:column;padding:.35rem;cursor:pointer;transition:all .2s;min-height:70px;
+}
+.cal-day:hover{border-color:var(--bd);background:var(--bg4)}
+.cal-day.today{border-color:var(--gold)!important;background:var(--gold-dim)}
+.cal-day.other-month{opacity:.35}
+.cal-day.has-events{border-color:rgba(212,168,83,0.2)}
+.cal-day-num{font-family:var(--fm);font-size:.72rem;color:var(--t4);line-height:1;margin-bottom:.3rem}
+.cal-day.today .cal-day-num{color:var(--gold);font-weight:400}
+.cal-event-dot{font-size:.62rem;padding:.1rem .35rem;border-radius:20px;margin-bottom:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal-event-dot.interview{background:var(--green-bg);color:var(--green)}
+.cal-event-dot.deadline{background:var(--red-bg);color:var(--red)}
+.cal-event-dot.research{background:var(--blue-bg);color:var(--blue)}
+.cal-event-dot.other{background:var(--bg5);color:var(--t4)}
+.sidebar-panel{display:flex;flex-direction:column;gap:1rem}
+.upcoming-list{display:flex;flex-direction:column;gap:.6rem}
+.upcoming-item{padding:.8rem;background:var(--bg3);border-radius:var(--r-sm);border-left:3px solid var(--gold);transition:all .2s}
+.upcoming-item:hover{background:var(--bg4)}
+.upcoming-item.interview{border-left-color:var(--green)}
+.upcoming-item.deadline{border-left-color:var(--red)}
+.upcoming-item.research{border-left-color:var(--blue)}
+.upcoming-date{font-family:var(--fm);font-size:.65rem;color:var(--t4);margin-bottom:.25rem}
+.upcoming-title{font-size:.82rem;color:var(--t2)}
+.gcal-card{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.2rem}
+.gcal-title{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.gcal-status{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--t4);margin-bottom:1rem}
+.gcal-status-dot{width:8px;height:8px;border-radius:50%;background:var(--t4)}
+.gcal-status-dot.connected{background:var(--green)}
+.gcal-btn{width:100%;padding:.7rem;background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r-sm);color:var(--t2);font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:all .2s}
+.gcal-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+
+/* ===== ADVISOR ===== */
+.advisor-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.advisor-chat{display:flex;flex-direction:column;height:calc(100vh - 160px)}
+.chat-messages{flex:1;overflow-y:auto;padding:.5rem 0;display:flex;flex-direction:column;gap:1rem;margin-bottom:1rem}
+.chat-msg{display:flex;gap:.8rem;align-items:flex-start}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.chat-avatar.advisor{background:var(--gold-dim);border:1px solid var(--bd);color:var(--gold)}
+.chat-avatar.user{background:var(--bg4);border:1px solid var(--bd);color:var(--t3)}
+.chat-bubble{max-width:80%;padding:.8rem 1rem;border-radius:12px;font-size:.83rem;line-height:1.7}
+.chat-bubble.advisor{background:var(--bg3);color:var(--t2);border-bottom-left-radius:4px}
+.chat-bubble.user{background:var(--gold-dim);color:var(--t1);border-bottom-right-radius:4px}
+.chat-input-wrap{display:flex;gap:.6rem;align-items:flex-end}
+.chat-input{flex:1;background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r);padding:.7rem 1rem;color:var(--t1);font-size:.83rem;resize:none;min-height:44px;max-height:140px;transition:border-color .2s;line-height:1.5}
+.chat-input:focus{border-color:var(--gold)}
+.chat-send-btn{background:var(--gold);color:#0f0f0f;width:40px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;transition:background .2s}
+.chat-send-btn:hover{background:var(--gold-l)}
+.advisor-panels{display:flex;flex-direction:column;gap:1rem}
+.advice-card{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.2rem}
+.advice-card-title{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.todo-list{display:flex;flex-direction:column;gap:.5rem}
+.todo-item{display:flex;align-items:center;gap:.75rem;padding:.5rem .6rem;background:var(--bg3);border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.todo-item:hover{background:var(--bg4)}
+.todo-check{width:16px;height:16px;border-radius:4px;border:1px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.todo-check.done{background:var(--green);border-color:var(--green)}
+.todo-text{font-size:.8rem;color:var(--t2);flex:1}
+.todo-text.done{text-decoration:line-through;color:var(--t4)}
+.progress-bar-wrap{margin-top:.8rem}
+.progress-bar-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--t4);margin-bottom:.4rem}
+.progress-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:2px;transition:width .5s ease}
+.skill-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.skill-tag{font-size:.72rem;padding:.3rem .65rem;border-radius:20px;background:var(--bg3);border:0.5px solid var(--bd);color:var(--t3);cursor:pointer;transition:all .2s}
+.skill-tag:hover,.skill-tag.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.score-ring{display:flex;align-items:center;gap:1.2rem}
+.score-num{font-family:var(--fm);font-size:2.2rem;font-weight:300;color:var(--gold);line-height:1}
+.score-detail{flex:1}
+.score-sub{font-size:.72rem;color:var(--t4);margin-bottom:.5rem}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(8px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:0.5px solid var(--bd);border-radius:var(--r);width:500px;max-width:90vw;max-height:85vh;overflow-y:auto;padding:1.8rem;transform:translateY(10px);transition:transform .25s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem}
+.modal-title{font-size:1rem;color:var(--t1)}
+.modal-close{background:transparent;color:var(--t4);font-size:1.2rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;transition:color .2s}
+.modal-close:hover{color:var(--t1)}
+.form-group{margin-bottom:1rem}
+.form-label{font-size:.73rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:.4rem;display:block}
+.form-input{width:100%;background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r-sm);padding:.65rem .9rem;color:var(--t1);font-size:.85rem;transition:border-color .2s}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:var(--t4)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236e6a62' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center}
+.form-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.4rem}
+
+/* ===== TOOLTIP ===== */
+.tooltip{position:relative}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg5);color:var(--t2);font-size:.68rem;padding:.3rem .6rem;border-radius:4px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;font-family:var(--fm)}
+.tooltip:hover::after{opacity:1}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--t4)}
+.empty-state-icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.4}
+.empty-state-text{font-size:.85rem}
+
+/* ===== NOTIFICATIONS ===== */
+#notif-container{position:fixed;top:1rem;right:1rem;z-index:999;display:flex;flex-direction:column;gap:.6rem}
+.notif{background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r-sm);padding:.8rem 1.1rem;font-size:.8rem;color:var(--t2);display:flex;align-items:center;gap:.7rem;min-width:250px;animation:slideIn .3s ease;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.notif.success{border-left:3px solid var(--green)}
+.notif.error{border-left:3px solid var(--red)}
+.notif.info{border-left:3px solid var(--blue)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%);transition:transform .3s}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .prep-layout{grid-template-columns:1fr}
+  .cal-layout{grid-template-columns:1fr}
+  .advisor-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-title">Job Tracker</div>
+    <div class="sb-logo-sub">転職活動管理ツール</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">メイン</div>
+    <div class="sb-item active" onclick="navigate('dashboard')">
+      <span class="sb-icon">📊</span><span>ダッシュボード</span>
+    </div>
+    <div class="sb-item" onclick="navigate('kanban')">
+      <span class="sb-icon">📋</span><span>求人管理</span>
+    </div>
+    <div class="sb-section">準備</div>
+    <div class="sb-item" onclick="navigate('interview')">
+      <span class="sb-icon">🎯</span><span>面接対策</span>
+    </div>
+    <div class="sb-item" onclick="navigate('calendar')">
+      <span class="sb-icon">📅</span><span>カレンダー</span>
+    </div>
+    <div class="sb-section">サポート</div>
+    <div class="sb-item" onclick="navigate('advisor')">
+      <span class="sb-icon">🤝</span><span>キャリアアドバイザー</span>
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">👤</div>
+      <div>
+        <div class="sb-user-name" id="user-name">転職活動中</div>
+        <div class="sb-user-status" id="user-status">目標設定済み</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ========== DASHBOARD ========== -->
+<div class="page active" id="page-dashboard">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">ダッシュボード</div>
+      <div class="topbar-sub" id="today-date"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 エクスポート</button>
+      <button class="btn btn-primary btn-sm" onclick="openAddJobModal()">＋ 求人を追加</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card gold">
+      <div class="stat-label">応募総数</div>
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-sub">累計応募件数</div>
+      <div class="stat-trend up" id="stat-total-trend">↑ 先週比</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">面接中</div>
+      <div class="stat-value" id="stat-interview">0</div>
+      <div class="stat-sub">進行中の選考</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">書類通過率</div>
+      <div class="stat-value" id="stat-rate">0%</div>
+      <div class="stat-sub">応募→面接</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">今週の目標</div>
+      <div class="stat-value" id="stat-goal">0/5</div>
+      <div class="stat-sub">週間応募目標</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="chart-title">週間活動サマリー</div>
+      <canvas id="activityChart" height="120"></canvas>
+    </div>
+    <div class="card">
+      <div class="chart-title">選考ステータス</div>
+      <canvas id="statusChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- Heatmap + Recent -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="chart-title">活動ヒートマップ（過去26週）</div>
+      <div id="heatmap-container"></div>
+    </div>
+    <div class="card">
+      <div class="chart-title">最近の活動</div>
+      <div class="activity-list" id="activity-list">
+        <div class="empty-state">
+          <div class="empty-state-icon">📝</div>
+          <div class="empty-state-text">まだ活動記録がありません</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== KANBAN ========== -->
+<div class="page" id="page-kanban">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">求人管理</div>
+      <div class="topbar-sub">Kanbanボードで進捗を管理</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openFilterModal()">🔍 フィルター</button>
+      <button class="btn btn-primary btn-sm" onclick="openAddJobModal()">＋ 求人を追加</button>
+    </div>
+  </div>
+  <div class="kanban-wrap">
+    <div class="kanban-board" id="kanban-board">
+      <!-- columns injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ========== INTERVIEW PREP ========== -->
+<div class="page" id="page-interview">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">面接対策</div>
+      <div class="topbar-sub">質問バンクと練習モード</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" onclick="startPractice()">▶ 練習モード開始</button>
+    </div>
+  </div>
+  <div class="prep-layout">
+    <div>
+      <div style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);margin-bottom:.7rem">カテゴリ</div>
+      <div class="prep-categories" id="prep-categories"></div>
+    </div>
+    <div class="prep-content">
+      <div id="practice-area" style="display:none"></div>
+      <div class="prep-header">
+        <div class="prep-title" id="prep-cat-title">全ての質問</div>
+        <span id="prep-count" style="font-family:var(--fm);font-size:.72rem;color:var(--t4)"></span>
+      </div>
+      <div class="question-list" id="question-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CALENDAR ========== -->
+<div class="page" id="page-calendar">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">カレンダー</div>
+      <div class="topbar-sub">スケジュール管理 & Googleカレンダー連携</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openAddEventModal()">＋ 予定を追加</button>
+    </div>
+  </div>
+  <div class="cal-layout">
+    <div>
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <div class="cal-month" id="cal-month-label"></div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="goToday()">今日</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="sidebar-panel">
+      <div class="gcal-card">
+        <div class="gcal-title">📅 Googleカレンダー</div>
+        <div class="gcal-status">
+          <div class="gcal-status-dot" id="gcal-dot"></div>
+          <span id="gcal-status-text">未接続</span>
+        </div>
+        <button class="gcal-btn" id="gcal-btn" onclick="toggleGoogleCalendar()">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="16" height="16" alt="Google" style="border-radius:2px">
+          Googleでサインイン
+        </button>
+        <div style="margin-top:.8rem;font-size:.7rem;color:var(--t4);line-height:1.6" id="gcal-hint">
+          Googleアカウントで認証すると、面接日程などをGoogleカレンダーに自動追加できます
+        </div>
+      </div>
+      <div class="card card-sm">
+        <div class="advice-card-title">📌 直近の予定</div>
+        <div class="upcoming-list" id="upcoming-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADVISOR ========== -->
+<div class="page" id="page-advisor">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">キャリアアドバイザー</div>
+      <div class="topbar-sub">AIがあなたの転職活動をサポート</div>
+    </div>
+  </div>
+  <div class="advisor-layout">
+    <div class="advisor-chat card">
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" id="chat-input" placeholder="悩みや質問を入力してください..." rows="1" onkeydown="chatKeydown(event)" oninput="autoResize(this)"></textarea>
+        <button class="chat-send-btn" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+    <div class="advisor-panels">
+      <!-- Score -->
+      <div class="advice-card card">
+        <div class="advice-card-title">🏆 転職準備スコア</div>
+        <div class="score-ring">
+          <div>
+            <div class="score-num" id="score-num">72</div>
+            <div style="font-size:.65rem;color:var(--t4);margin-top:.25rem">/ 100点</div>
+          </div>
+          <div class="score-detail">
+            <div class="score-sub">書類・スキル・面接対策の総合評価</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar"><div class="progress-bar-fill" id="score-bar" style="width:72%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:1rem" id="score-breakdown"></div>
+      </div>
+      <!-- Daily Tasks -->
+      <div class="advice-card card">
+        <div class="advice-card-title">✅ 今日のタスク</div>
+        <div class="todo-list" id="daily-todos"></div>
+        <div class="progress-bar-wrap" style="margin-top:.8rem">
+          <div class="progress-bar-label"><span>進捗</span><span id="todo-progress-text">0%</span></div>
+          <div class="progress-bar"><div class="progress-bar-fill" id="todo-progress-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <!-- Skills -->
+      <div class="advice-card card">
+        <div class="advice-card-title">💡 強みキーワード</div>
+        <div class="skill-list" id="skill-tags"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- ========== MODAL: ADD JOB ========== -->
+<div class="modal-overlay" id="modal-add-job">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">求人を追加</div>
+      <button class="modal-close" onclick="closeModal('modal-add-job')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">会社名</label>
+      <input class="form-input" id="f-company" placeholder="例：株式会社〇〇">
+    </div>
+    <div class="form-group">
+      <label class="form-label">職種・ポジション</label>
+      <input class="form-input" id="f-title" placeholder="例：フロントエンドエンジニア">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">想定年収</label>
+        <input class="form-input" id="f-salary" placeholder="例：600万円">
+      </div>
+      <div class="form-group">
+        <label class="form-label">勤務形態</label>
+        <select class="form-input form-select" id="f-work">
+          <option>フルリモート</option>
+          <option>ハイブリッド</option>
+          <option>出社</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">ステータス</label>
+        <select class="form-input form-select" id="f-status">
+          <option value="wishlist">気になる</option>
+          <option value="applied">応募済み</option>
+          <option value="interview">面接中</option>
+          <option value="offer">内定</option>
+          <option value="rejected">不採用</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">優先度</label>
+        <select class="form-input form-select" id="f-priority">
+          <option value="high">高</option>
+          <option value="medium">中</option>
+          <option value="low">低</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">求人URL</label>
+      <input class="form-input" id="f-url" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ</label>
+      <textarea class="form-input" id="f-note" rows="3" placeholder="気になる点、準備事項など..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-job')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveJob()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: ADD EVENT ========== -->
+<div class="modal-overlay" id="modal-add-event">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">予定を追加</div>
+      <button class="modal-close" onclick="closeModal('modal-add-event')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">タイトル</label>
+      <input class="form-input" id="ev-title" placeholder="例：〇〇社 一次面接">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">日付</label>
+        <input class="form-input" type="date" id="ev-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">時刻</label>
+        <input class="form-input" type="time" id="ev-time">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">種類</label>
+      <select class="form-input form-select" id="ev-type">
+        <option value="interview">面接</option>
+        <option value="deadline">応募締切</option>
+        <option value="research">企業研究</option>
+        <option value="other">その他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ</label>
+      <textarea class="form-input" id="ev-note" rows="2" placeholder="場所、準備事項など..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-event')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveEvent()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notif-container"></div>
+
+<script>
+// ==================== DATA STORE ====================
+const STORE_KEY = 'jt_data_v1';
+let data = {
+  jobs: [],
+  events: [],
+  activities: [],
+  todos: [],
+  skills: [],
+  chatHistory: [],
+  gcalConnected: false,
+  weeklyGoal: 5,
+  userName: '転職活動中',
+};
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) data = { ...data, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+function saveData() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+// ==================== NAVIGATION ====================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i => {
+    if (i.getAttribute('onclick')?.includes(page)) i.classList.add('active');
+  });
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'kanban') renderKanban();
+  if (page === 'interview') renderInterview();
+  if (page === 'calendar') renderCalendar();
+  if (page === 'advisor') renderAdvisor();
+}
+
+// ==================== MODAL ====================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.querySelectorAll('.modal input, .modal textarea').forEach(el => el.value = '');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
+
+// ==================== NOTIFICATIONS ====================
+function notify(msg, type='info') {
+  const c = document.getElementById('notif-container');
+  const n = document.createElement('div');
+  n.className = 'notif ' + type;
+  const icons = {success:'✅', error:'❌', info:'ℹ️'};
+  n.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  c.appendChild(n);
+  setTimeout(() => { n.style.animation='slideOut .3s ease forwards'; setTimeout(() => n.remove(), 300); }, 3000);
+}
+
+// ==================== ADD JOB ====================
+let editingJobId = null;
+function openAddJobModal(jobId) {
+  editingJobId = jobId || null;
+  if (jobId) {
+    const job = data.jobs.find(j => j.id === jobId);
+    if (job) {
+      document.getElementById('f-company').value = job.company;
+      document.getElementById('f-title').value = job.title;
+      document.getElementById('f-salary').value = job.salary || '';
+      document.getElementById('f-work').value = job.work || 'ハイブリッド';
+      document.getElementById('f-status').value = job.status;
+      document.getElementById('f-priority').value = job.priority || 'medium';
+      document.getElementById('f-url').value = job.url || '';
+      document.getElementById('f-note').value = job.note || '';
+    }
+  }
+  openModal('modal-add-job');
+}
+
+function saveJob() {
+  const company = document.getElementById('f-company').value.trim();
+  const title = document.getElementById('f-title').value.trim();
+  if (!company || !title) { notify('会社名と職種は必須です', 'error'); return; }
+  const status = document.getElementById('f-status').value;
+  const now = new Date().toISOString();
+  if (editingJobId) {
+    const idx = data.jobs.findIndex(j => j.id === editingJobId);
+    if (idx >= 0) {
+      data.jobs[idx] = { ...data.jobs[idx],
+        company, title,
+        salary: document.getElementById('f-salary').value,
+        work: document.getElementById('f-work').value,
+        status, priority: document.getElementById('f-priority').value,
+        url: document.getElementById('f-url').value,
+        note: document.getElementById('f-note').value,
+        updatedAt: now
+      };
+      addActivity('applied', `${company}（${title}）を更新`);
+    }
+  } else {
+    const job = {
+      id: Date.now().toString(),
+      company, title,
+      salary: document.getElementById('f-salary').value,
+      work: document.getElementById('f-work').value,
+      status, priority: document.getElementById('f-priority').value,
+      url: document.getElementById('f-url').value,
+      note: document.getElementById('f-note').value,
+      createdAt: now, updatedAt: now
+    };
+    data.jobs.push(job);
+    addActivity(status === 'applied' ? 'applied' : 'other', `${company}（${title}）を追加`);
+  }
+  saveData();
+  closeModal('modal-add-job');
+  renderKanban();
+  renderDashboard();
+  notify('求人情報を保存しました', 'success');
+}
+
+function deleteJob(id) {
+  if (!confirm('この求人を削除しますか？')) return;
+  data.jobs = data.jobs.filter(j => j.id !== id);
+  saveData();
+  renderKanban();
+  renderDashboard();
+  notify('削除しました', 'info');
+}
+
+// ==================== ACTIVITY LOG ====================
+function addActivity(type, text) {
+  data.activities.unshift({ type, text, time: new Date().toISOString() });
+  data.activities = data.activities.slice(0, 50);
+  // heatmap data
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const hm = data.heatmap || {};
+  hm[todayKey] = (hm[todayKey] || 0) + 1;
+  data.heatmap = hm;
+}
+
+// ==================== DASHBOARD ====================
+let activityChart, statusChart;
+function renderDashboard() {
+  // Date
+  const now = new Date();
+  document.getElementById('today-date').textContent =
+    now.toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+
+  // Stats
+  const total = data.jobs.filter(j => j.status !== 'wishlist').length;
+  const interviews = data.jobs.filter(j => j.status === 'interview').length;
+  const applied = data.jobs.filter(j => ['applied','interview','offer','rejected'].includes(j.status)).length;
+  const rate = applied > 0 ? Math.round((interviews / applied) * 100) : 0;
+  const thisWeek = getThisWeekJobs();
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-interview').textContent = interviews;
+  document.getElementById('stat-rate').textContent = rate + '%';
+  document.getElementById('stat-goal').textContent = thisWeek + '/' + data.weeklyGoal;
+
+  // Activity Chart
+  const days = ['月','火','水','木','金','土','日'];
+  const weekData = getWeeklyData();
+  const ctx1 = document.getElementById('activityChart').getContext('2d');
+  if (activityChart) activityChart.destroy();
+  activityChart = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: days,
+      datasets: [{
+        label: '応募',
+        data: weekData.applied,
+        backgroundColor: 'rgba(86,180,233,0.5)',
+        borderColor: '#56b4e9',
+        borderWidth: 1,
+        borderRadius: 4,
+      },{
+        label: '面接',
+        data: weekData.interview,
+        backgroundColor: 'rgba(111,207,151,0.5)',
+        borderColor: '#6fcf97',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#9e9688', font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6e6a62' } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6e6a62', stepSize: 1 }, beginAtZero: true }
+      }
+    }
+  });
+
+  // Status donut
+  const counts = {
+    wishlist: data.jobs.filter(j=>j.status==='wishlist').length,
+    applied: data.jobs.filter(j=>j.status==='applied').length,
+    interview: data.jobs.filter(j=>j.status==='interview').length,
+    offer: data.jobs.filter(j=>j.status==='offer').length,
+    rejected: data.jobs.filter(j=>j.status==='rejected').length,
+  };
+  const ctx2 = document.getElementById('statusChart').getContext('2d');
+  if (statusChart) statusChart.destroy();
+  statusChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['気になる','応募済み','面接中','内定','不採用'],
+      datasets: [{
+        data: Object.values(counts),
+        backgroundColor: ['#3d3d3d','rgba(86,180,233,0.7)','rgba(111,207,151,0.7)','rgba(212,168,83,0.7)','rgba(232,124,124,0.7)'],
+        borderColor: '#161616',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#9e9688', font: { size: 11 }, padding: 8, boxWidth: 12 } }
+      }
+    }
+  });
+
+  // Heatmap
+  renderHeatmap();
+
+  // Activities
+  renderActivityList();
+}
+
+function getThisWeekJobs() {
+  const now = new Date();
+  const day = now.getDay() || 7;
+  const mon = new Date(now); mon.setDate(now.getDate() - day + 1); mon.setHours(0,0,0,0);
+  return data.jobs.filter(j => {
+    if (!j.createdAt) return false;
+    const d = new Date(j.createdAt);
+    return d >= mon && j.status !== 'wishlist';
+  }).length;
+}
+
+function getWeeklyData() {
+  const now = new Date();
+  const day = now.getDay() || 7;
+  const applied = [0,0,0,0,0,0,0];
+  const interview = [0,0,0,0,0,0,0];
+  data.activities.forEach(a => {
+    const d = new Date(a.time);
+    const diff = Math.floor((now - d) / 86400000);
+    if (diff < 7) {
+      const idx = ((day - 1) - diff + 7) % 7;
+      if (a.type === 'applied') applied[idx]++;
+      if (a.type === 'interview') interview[idx]++;
+    }
+  });
+  return { applied, interview };
+}
+
+function renderHeatmap() {
+  const container = document.getElementById('heatmap-container');
+  const hm = data.heatmap || {};
+  const today = new Date();
+  const cells = [];
+  for (let i = 181; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const count = hm[key] || 0;
+    cells.push({ key, count, date: new Date(d) });
+  }
+  let html = '<div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:.5rem">';
+  // Build week columns
+  let weekCols = [];
+  let currentWeek = [];
+  cells.forEach((c, i) => {
+    const dow = c.date.getDay();
+    if (dow === 1 && currentWeek.length > 0) { weekCols.push(currentWeek); currentWeek = []; }
+    currentWeek.push(c);
+  });
+  if (currentWeek.length) weekCols.push(currentWeek);
+  html += '<div style="display:flex;gap:3px">';
+  weekCols.forEach(week => {
+    html += '<div style="display:flex;flex-direction:column;gap:3px">';
+    // Pad top
+    const firstDow = week[0].date.getDay() || 7;
+    for (let p = 1; p < firstDow; p++) html += `<div style="width:13px;height:13px"></div>`;
+    week.forEach(c => {
+      const lvl = c.count === 0 ? '' : c.count === 1 ? 'l1' : c.count <= 3 ? 'l2' : c.count <= 5 ? 'l3' : 'l4';
+      html += `<div class="hm-cell ${lvl} tooltip" data-tip="${c.key}: ${c.count}件" title="${c.key}: ${c.count}件の活動"></div>`;
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<div style="display:flex;align-items:center;gap:4px;margin-top:.8rem;font-size:.65rem;color:var(--t4)">少ない';
+  ['','l1','l2','l3','l4'].forEach(l => html += `<div class="hm-cell ${l}" style="cursor:default"></div>`);
+  html += '多い</div>';
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderActivityList() {
+  const el = document.getElementById('activity-list');
+  if (!data.activities.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">まだ活動記録がありません</div></div>';
+    return;
+  }
+  const icons = { applied:'applied', interview:'interview', offer:'offer', rejected:'rejected', prep:'prep' };
+  el.innerHTML = data.activities.slice(0, 8).map(a => {
+    const d = new Date(a.time);
+    const timeStr = d.toLocaleDateString('ja-JP', { month:'numeric', day:'numeric' }) + ' ' + d.toLocaleTimeString('ja-JP', { hour:'2-digit', minute:'2-digit' });
+    return `<div class="activity-item">
+      <div class="activity-dot ${icons[a.type]||'applied'}"></div>
+      <div style="flex:1">
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${timeStr}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== KANBAN ====================
+const COLUMNS = [
+  { id: 'wishlist', label: '気になる', color: 'wishlist' },
+  { id: 'applied',  label: '応募済み',  color: 'applied'  },
+  { id: 'interview',label: '面接中',   color: 'interview' },
+  { id: 'offer',    label: '内定',     color: 'offer'     },
+  { id: 'rejected', label: '不採用',   color: 'rejected'  },
+];
+let dragCard = null;
+
+function renderKanban() {
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = COLUMNS.map(col => {
+    const jobs = data.jobs.filter(j => j.status === col.id);
+    return `<div class="kanban-col" data-col="${col.id}" ondragover="dragOver(event)" ondrop="drop(event,\'${col.id}\')">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title ${col.color}">${col.label}</span>
+        <span class="kanban-count">${jobs.length}</span>
+      </div>
+      <div class="kanban-cards" id="col-${col.id}">
+        ${jobs.map(j => jobCardHTML(j)).join('') || ''}
+      </div>
+      <button class="add-card-btn" onclick="openAddJobModalForCol('${col.id}')">＋ 追加</button>
+    </div>`;
+  }).join('');
+}
+
+function jobCardHTML(j) {
+  const priorityClass = j.priority === 'high' ? 'priority-high' : '';
+  const workClass = j.work === 'フルリモート' ? 'remote' : '';
+  const date = j.updatedAt ? new Date(j.updatedAt).toLocaleDateString('ja-JP', { month:'numeric', day:'numeric' }) : '';
+  return `<div class="job-card" draggable="true" ondragstart="dragStart(event,'${j.id}')" ondragend="dragEnd(event)">
+    <div class="job-card-company">${escHtml(j.company)}</div>
+    <div class="job-card-title">${escHtml(j.title)}</div>
+    <div class="job-card-tags">
+      ${j.salary ? `<span class="tag salary">💴 ${escHtml(j.salary)}</span>` : ''}
+      ${j.work ? `<span class="tag ${workClass}">${escHtml(j.work)}</span>` : ''}
+      ${j.priority === 'high' ? '<span class="tag priority-high">⭐ 優先</span>' : ''}
+    </div>
+    <div class="job-card-footer">
+      <span class="job-card-date">${date}</span>
+      <div class="job-card-actions">
+        ${j.url ? `<button class="icon-btn" onclick="window.open('${escHtml(j.url)}','_blank')" title="求人を開く">🔗</button>` : ''}
+        <button class="icon-btn" onclick="openAddJobModal('${j.id}')" title="編集">✏️</button>
+        <button class="icon-btn" onclick="deleteJob('${j.id}')" title="削除">🗑️</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openAddJobModalForCol(status) {
+  openAddJobModal();
+  setTimeout(() => { document.getElementById('f-status').value = status; }, 50);
+}
+
+function dragStart(e, id) {
+  dragCard = id;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+function dragEnd(e) { e.currentTarget.classList.remove('dragging'); dragCard = null; }
+function dragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+function drop(e, colId) {
+  e.preventDefault();
+  if (!dragCard) return;
+  const job = data.jobs.find(j => j.id === dragCard);
+  if (job && job.status !== colId) {
+    const old = job.status;
+    job.status = colId;
+    job.updatedAt = new Date().toISOString();
+    const labels = { wishlist:'気になる', applied:'応募済み', interview:'面接中', offer:'内定', rejected:'不採用' };
+    addActivity(colId, `${job.company}を「${labels[old]}」→「${labels[colId]}」に移動`);
+    if (colId === 'interview') {
+      addActivity('interview', `${job.company}の面接が進行中`);
+    }
+    saveData();
+    renderKanban();
+    renderDashboard();
+    notify(`「${job.company}」を${labels[colId]}に移動しました`, 'success');
+  }
+}
+function openFilterModal() { notify('フィルター機能は開発中です', 'info'); }
+
+// ==================== INTERVIEW PREP ====================
+const QUESTIONS = {
+  '自己紹介・キャリア': [
+    { q: '自己紹介をお願いします（1〜2分）', a: `【構成】
+①氏名・現職 → ②これまでのキャリアの流れ → ③代表的な実績・強み → ④なぜ転職を考えているか（軽く）→ ⑤入社後にやりたいこと
+
+【ポイント】
+• 現職での具体的な成果を数字で示す
+• 応募企業との関連性を意識して話す
+• 結論→理由の順で端的にまとめる
+• 時間を計って練習し、2分以内に収める` },
+    { q: '転職理由を教えてください', a: `【NGパターンを避ける】
+× 給料が低い、上司と合わない、残業が多い（ネガティブな表現）
+
+【OK構成】
+① 現職で得たこと・成長できたこと（感謝）
+② さらに挑戦したいこと・身につけたいスキル
+③ それが御社でこそ実現できる理由
+
+【例文イメージ】
+「現職では〜の経験を積み、〜の力を身につけました。今後は〜の領域でより専門性を高めたいと考えており、御社の〜事業に強く惹かれています」` },
+    { q: '5年後のキャリアビジョンを教えてください', a: `【構成】
+① 3〜5年で目指すポジション・状態
+② そのために今積もうとしているもの
+③ 入社後どのように貢献できるか
+
+【ポイント】
+• 企業の成長方向と一致させる
+• 抽象論でなく具体的な像を描く
+• 「御社で成し遂げたい」というメッセージを含める` },
+  ],
+  '志望動機': [
+    { q: '当社を志望した理由を教えてください', a: `【3C分析で差別化】
+① Company（企業）: 他社にない強み・文化・ビジョン
+② Career（自分）: 自分のやりたいこと・強み
+③ Connection（接点）: ①と②がどう交差するか
+
+【具体例の使い方】
+• 企業のプレスリリース・決算説明会・ブログを引用
+• OB訪問や説明会での具体エピソードを入れる
+• 「〜というニュースを見て」「〜という事業戦略に共感して」` },
+    { q: '数ある会社の中でなぜ当社ですか？', a: `【差別化の軸を3つ用意】
+軸①: 事業・ビジョンへの共感（具体的に）
+軸②: 働き方・文化・人への魅力
+軸③: キャリア上の意味（成長できる理由）
+
+【避けるべき答え】
+× 「給与条件が良かったから」
+× 「知名度があるから」
+× 他社と区別できないぼんやりした回答` },
+  ],
+  '強み・弱み': [
+    { q: 'あなたの強みを教えてください', a: `【STAR法で伝える】
+S: Situation（状況）
+T: Task（課題）
+A: Action（自分の行動）
+R: Result（結果・数値）
+
+【強みの選び方】
+• 応募職種で求められる能力と連動させる
+• 1つの強みに絞り、具体エピソードで肉付け
+• 「〜な場面で〜をした結果、〜になった」という流れで
+
+【例】
+「課題発見・改善提案力が強みです。前職では〜という問題を発見し、〜を提案・実行した結果、〜が20%改善しました」` },
+    { q: 'あなたの弱みを教えてください', a: `【ポイント】
+① 致命的な弱みは避ける（応募職種の核心能力）
+② 改善中・対処法があることを示す
+③ 弱みを裏返すと強みになるものを選ぶ
+
+【構成】
+「〜な面が弱みですが、〜することで対処しています。結果として〜になってきました」
+
+【例】
+「完璧主義な面があり、細部にこだわりすぎることがあります。タスクに優先度をつけ、80%ルールで進める訓練をしており、納期遵守率は上がっています」` },
+  ],
+  '行動面接（STAR法）': [
+    { q: '困難な状況を乗り越えた経験を教えてください', a: `【STAR法フレームワーク】
+S (Situation): いつ・どんな状況だったか
+T (Task): あなたの役割・課題は何か
+A (Action): 具体的に何をしたか（あなた主語で）
+R (Result): 結果は何か（数字・インパクト）
+
+【選ぶエピソードのコツ】
+• 自分が主体的に動いたエピソードを選ぶ
+• 困難の度合いが伝わるよう状況を具体的に
+• 学びや成長も付け加えると好印象` },
+    { q: 'チームで成果を出した経験を教えてください', a: `【コンピテンシーで評価される点】
+• リーダーシップ vs. フォロワーシップ
+• 対立の解決方法
+• 貢献の仕方（自分の役割を明確に）
+
+【避けるべき点】
+× 「チームで頑張りました」（主語が曖昧）
+× 自分の貢献が不明瞭
+
+【好ましい流れ】
+「〜人のチームで〜を目標にしていました。私は〜の役割を担い、〜という課題に対して〜を実施。チームとして〜の成果を達成しました」` },
+    { q: 'リーダーシップを発揮した経験を教えてください', a: `【リーダーシップの多様な定義】
+• 正式なリーダーでなくても良い
+• 「影響力を発揮した」「率先して動いた」場面でOK
+
+【構成例】
+① チームの状況・課題
+② あなたが気づいた問題・機会
+③ 自分から行動した内容
+④ 周囲への影響・巻き込み方
+⑤ 最終的な成果
+
+【数字で説得力を上げる】
+「〜人のメンバーに呼びかけ」「〜週間で〜%改善」など` },
+  ],
+  '逆質問（企業への質問）': [
+    { q: '何か質問はありますか？（逆質問）', a: `【NG質問】
+× 調べればわかること（給与・休日・福利厚生）
+× 「特にありません」
+× ネガティブな印象を与える質問
+
+【おすすめ逆質問リスト】
+① 「入社後、最初の3ヶ月で期待されることは何ですか？」
+② 「チームの雰囲気・コミュニケーションスタイルを教えてください」
+③ 「〇〇さんが当社で最も成長できたと感じた場面はどんな時ですか？」
+④ 「現在の部署・チームが直面している課題を教えていただけますか？」
+⑤ 「御社で活躍している人に共通する特徴は何ですか？」
+
+【ポイント】
+• 面接官の話から派生させた質問が最も自然
+• 2〜3個準備しておく` },
+  ],
+};
+
+let activePrepCat = '自己紹介・キャリア';
+let practiceMode = false;
+let practiceIdx = 0;
+let practiceTimer = null;
+let practiceSeconds = 0;
+
+function renderInterview() {
+  const cats = document.getElementById('prep-categories');
+  cats.innerHTML = Object.keys(QUESTIONS).map(cat => {
+    const count = QUESTIONS[cat].length;
+    return `<div class="prep-cat ${cat === activePrepCat ? 'active' : ''}" onclick="selectPrepCat('${cat}')">
+      <span class="prep-cat-name">${cat}</span>
+      <span class="prep-cat-count">${count}</span>
+    </div>`;
+  }).join('');
+  renderQuestions();
+}
+
+function selectPrepCat(cat) {
+  activePrepCat = cat;
+  stopPractice();
+  renderInterview();
+}
+
+function renderQuestions() {
+  const qs = QUESTIONS[activePrepCat] || [];
+  document.getElementById('prep-cat-title').textContent = activePrepCat;
+  document.getElementById('prep-count').textContent = qs.length + '問';
+  document.getElementById('question-list').innerHTML = qs.map((q, i) => `
+    <div class="question-item">
+      <div class="question-q" onclick="toggleAnswer(this)">
+        <span class="question-num">Q${i+1}</span>
+        <span class="question-text">${q.q}</span>
+        <span class="question-toggle">▼</span>
+      </div>
+      <div class="question-ans">
+        <div class="question-ans-text">${q.a}</div>
+        <div class="question-ans-actions">
+          <button class="btn btn-ghost btn-sm" onclick="practiceThis(${i})">この質問を練習</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleAnswer(el) {
+  const ans = el.nextElementSibling;
+  const tog = el.querySelector('.question-toggle');
+  const isOpen = ans.classList.contains('open');
+  ans.classList.toggle('open', !isOpen);
+  tog.classList.toggle('open', !isOpen);
+}
+
+function startPractice() {
+  practiceMode = true;
+  practiceIdx = 0;
+  showPracticeQuestion();
+}
+
+function practiceThis(idx) {
+  practiceMode = true;
+  practiceIdx = idx;
+  showPracticeQuestion();
+}
+
+function showPracticeQuestion() {
+  const qs = QUESTIONS[activePrepCat];
+  if (!qs || practiceIdx >= qs.length) { stopPractice(); return; }
+  const q = qs[practiceIdx];
+  practiceSeconds = 0;
+  clearInterval(practiceTimer);
+  practiceTimer = setInterval(() => {
+    practiceSeconds++;
+    const m = Math.floor(practiceSeconds / 60);
+    const s = practiceSeconds % 60;
+    const el = document.getElementById('practice-timer');
+    if (el) el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  }, 1000);
+  const area = document.getElementById('practice-area');
+  area.style.display = 'block';
+  area.innerHTML = `
+    <div class="practice-mode">
+      <div class="practice-mode-title">🎯 練習モード — Q${practiceIdx+1}/${qs.length}</div>
+      <div class="practice-question">${q.q}</div>
+      <textarea class="practice-input" id="practice-answer" placeholder="ここに回答を書いてみましょう..."></textarea>
+      <div class="practice-actions">
+        <span class="timer-badge" id="practice-timer">0:00</span>
+        <button class="btn btn-ghost btn-sm" onclick="stopPractice()">終了</button>
+        <button class="btn btn-ghost btn-sm" onclick="showAnswer(${practiceIdx})">模範回答を見る</button>
+        ${practiceIdx < qs.length - 1 ? `<button class="btn btn-primary btn-sm" onclick="nextPractice()">次の質問 →</button>` : '<button class="btn btn-primary btn-sm" onclick="stopPractice()">完了 ✓</button>'}
+      </div>
+    </div>`;
+}
+
+function showAnswer(idx) {
+  const q = QUESTIONS[activePrepCat][idx];
+  const input = document.getElementById('practice-answer');
+  if (input) {
+    input.value = q.a;
+    input.style.color = 'var(--t4)';
+  }
+}
+
+function nextPractice() { practiceIdx++; showPracticeQuestion(); }
+
+function stopPractice() {
+  clearInterval(practiceTimer);
+  practiceMode = false;
+  const area = document.getElementById('practice-area');
+  if (area) area.style.display = 'none';
+  addActivity('prep', `面接練習：${activePrepCat}カテゴリ`);
+  saveData();
+}
+
+// ==================== CALENDAR ====================
+let calDate = new Date();
+let gcalConnected = false;
+let googleTokenClient = null;
+let googleAccessToken = null;
+
+function renderCalendar() {
+  renderCalGrid();
+  renderUpcoming();
+  updateGCalStatus();
+}
+
+function renderCalGrid() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  document.getElementById('cal-month-label').textContent = `${year}年 ${month + 1}月`;
+  const grid = document.getElementById('cal-grid');
+  const dayHeaders = ['月','火','水','木','金','土','日'];
+  let html = dayHeaders.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const startDow = (first.getDay() + 6) % 7;
+  const today = new Date(); today.setHours(0,0,0,0);
+  // prev month padding
+  for (let i = 0; i < startDow; i++) {
+    const d = new Date(year, month, -(startDow - i - 1));
+    html += `<div class="cal-day other-month">${calDayContent(d, false)}</div>`;
+  }
+  for (let d = 1; d <= last.getDate(); d++) {
+    const dt = new Date(year, month, d);
+    const isToday = dt.getTime() === today.getTime();
+    const evs = getEventsOnDate(dt);
+    html += `<div class="cal-day ${isToday ? 'today' : ''} ${evs.length ? 'has-events' : ''}" onclick="openAddEventModal('${dt.toISOString().slice(0,10)}')">
+      <div class="cal-day-num">${d}</div>
+      ${evs.slice(0,2).map(ev => `<div class="cal-event-dot ${ev.type}">${ev.title}</div>`).join('')}
+      ${evs.length > 2 ? `<div style="font-size:.6rem;color:var(--t4)">+${evs.length - 2}件</div>` : ''}
+    </div>`;
+  }
+  // next month padding
+  const endDow = (last.getDay() + 6) % 7;
+  for (let i = 1; i < 7 - endDow; i++) {
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${i}</div></div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function calDayContent(d, show) { return `<div class="cal-day-num">${d.getDate()}</div>`; }
+
+function getEventsOnDate(d) {
+  const key = d.toISOString().slice(0, 10);
+  return data.events.filter(ev => ev.date === key);
+}
+
+function changeMonth(delta) {
+  calDate.setMonth(calDate.getMonth() + delta);
+  renderCalGrid();
+}
+
+function goToday() { calDate = new Date(); renderCalGrid(); }
+
+function renderUpcoming() {
+  const now = new Date();
+  const upcoming = data.events
+    .filter(ev => new Date(ev.date) >= new Date(now.toISOString().slice(0,10)))
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
+  const el = document.getElementById('upcoming-list');
+  if (!upcoming.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:1rem"><div class="empty-state-text">予定がありません</div></div>';
+    return;
+  }
+  el.innerHTML = upcoming.map(ev => {
+    const d = new Date(ev.date);
+    const dateStr = d.toLocaleDateString('ja-JP', { month:'numeric', day:'numeric', weekday:'short' });
+    return `<div class="upcoming-item ${ev.type}">
+      <div class="upcoming-date">${dateStr} ${ev.time || ''}</div>
+      <div class="upcoming-title">${escHtml(ev.title)}</div>
+    </div>`;
+  }).join('');
+}
+
+function openAddEventModal(dateStr) {
+  if (dateStr) document.getElementById('ev-date').value = dateStr;
+  else document.getElementById('ev-date').value = new Date().toISOString().slice(0,10);
+  openModal('modal-add-event');
+}
+
+function saveEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const date = document.getElementById('ev-date').value;
+  if (!title || !date) { notify('タイトルと日付は必須です', 'error'); return; }
+  const ev = {
+    id: Date.now().toString(),
+    title, date,
+    time: document.getElementById('ev-time').value,
+    type: document.getElementById('ev-type').value,
+    note: document.getElementById('ev-note').value,
+  };
+  data.events.push(ev);
+  addActivity(ev.type === 'interview' ? 'interview' : 'other', `「${title}」の予定を追加`);
+  saveData();
+  closeModal('modal-add-event');
+  renderCalendar();
+  if (gcalConnected) syncToGoogleCalendar(ev);
+  notify('予定を追加しました', 'success');
+}
+
+// ==================== GOOGLE CALENDAR ====================
+const GCAL_CLIENT_ID = ''; // ユーザーが設定
+const GCAL_SCOPES = 'https://www.googleapis.com/auth/calendar.events';
+
+function updateGCalStatus() {
+  const dot = document.getElementById('gcal-dot');
+  const text = document.getElementById('gcal-status-text');
+  const btn = document.getElementById('gcal-btn');
+  const hint = document.getElementById('gcal-hint');
+  if (gcalConnected) {
+    dot.classList.add('connected');
+    text.textContent = '接続済み';
+    btn.innerHTML = '🔗 Googleカレンダーを同期';
+    hint.textContent = '接続済みです。予定を追加するとGoogleカレンダーに自動反映されます。';
+  } else {
+    dot.classList.remove('connected');
+    text.textContent = '未接続';
+    btn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="16" height="16" alt="Google" style="border-radius:2px"> Googleでサインイン';
+    hint.textContent = 'Googleアカウントで認証すると、面接日程などをGoogleカレンダーに自動追加できます';
+  }
+}
+
+function toggleGoogleCalendar() {
+  if (gcalConnected) {
+    disconnectGoogleCalendar();
+  } else {
+    initiateGoogleAuth();
+  }
+}
+
+function initiateGoogleAuth() {
+  if (!GCAL_CLIENT_ID) {
+    showGCalSetupInstructions();
+    return;
+  }
+  if (typeof google === 'undefined') {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = () => initGoogleTokenClient();
+    document.head.appendChild(script);
+  } else {
+    initGoogleTokenClient();
+  }
+}
+
+function initGoogleTokenClient() {
+  googleTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GCAL_CLIENT_ID,
+    scope: GCAL_SCOPES,
+    callback: (resp) => {
+      if (resp.error) { notify('認証に失敗しました', 'error'); return; }
+      googleAccessToken = resp.access_token;
+      gcalConnected = true;
+      data.gcalConnected = true;
+      saveData();
+      updateGCalStatus();
+      notify('Googleカレンダーに接続しました！', 'success');
+      syncAllEventsToGoogle();
+    },
+  });
+  googleTokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+function disconnectGoogleCalendar() {
+  if (googleAccessToken) google.accounts.oauth2.revoke(googleAccessToken);
+  googleAccessToken = null;
+  gcalConnected = false;
+  data.gcalConnected = false;
+  saveData();
+  updateGCalStatus();
+  notify('Googleカレンダーの接続を解除しました', 'info');
+}
+
+function syncToGoogleCalendar(ev) {
+  if (!googleAccessToken) return;
+  const startDate = ev.date + (ev.time ? 'T' + ev.time + ':00' : '');
+  const isAllDay = !ev.time;
+  const body = {
+    summary: ev.title,
+    description: ev.note || '',
+    ...(isAllDay
+      ? { start: { date: ev.date }, end: { date: ev.date } }
+      : { start: { dateTime: startDate, timeZone: 'Asia/Tokyo' }, end: { dateTime: startDate, timeZone: 'Asia/Tokyo' } }
+    )
+  };
+  fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + googleAccessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(r => {
+    if (r.ok) notify('Googleカレンダーに追加しました ✓', 'success');
+    else notify('Google同期に失敗しました', 'error');
+  }).catch(() => notify('Google同期に失敗しました', 'error'));
+}
+
+function syncAllEventsToGoogle() {
+  if (!googleAccessToken) return;
+  data.events.forEach(ev => syncToGoogleCalendar(ev));
+}
+
+function showGCalSetupInstructions() {
+  notify('設定方法: Google Cloud ConsoleでOAuth2 Client IDを取得し、コード内のGCAL_CLIENT_IDに設定してください', 'info');
+  setTimeout(() => {
+    const html = `<div style="background:var(--bg3);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.2rem;margin-top:1rem;font-size:.8rem;color:var(--t3);line-height:1.8">
+      <strong style="color:var(--gold)">Googleカレンダー連携の設定方法</strong><br><br>
+      1. <a href="https://console.cloud.google.com/" target="_blank" style="color:var(--blue)">Google Cloud Console</a> にアクセス<br>
+      2. プロジェクトを作成 → 「APIとサービス」→「認証情報」<br>
+      3. 「OAuth 2.0 クライアントID」を作成（Webアプリ）<br>
+      4. 承認済みJavaScriptオリジンに <code style="background:var(--bg4);padding:.1rem .4rem;border-radius:3px">${location.origin}</code> を追加<br>
+      5. 取得したクライアントIDをコード内の <code style="background:var(--bg4);padding:.1rem .4rem;border-radius:3px">GCAL_CLIENT_ID</code> に設定<br>
+      6. Google Calendar APIを有効化
+    </div>`;
+    document.querySelector('.gcal-card').insertAdjacentHTML('beforeend', html);
+  }, 100);
+}
+
+// ==================== ADVISOR ====================
+const ADVISOR_RESPONSES = [
+  { triggers: ['自己紹介','自己PR','PR'], response: `自己紹介のコツをお伝えします！\n\n**基本構成（1〜2分）**\n1. 現職・肩書き\n2. これまでの経験の流れ\n3. 代表的な実績（数字付き）\n4. 転職理由（ポジティブに）\n5. 入社後にやりたいこと\n\n**重要ポイント**: 応募企業の求める人物像に合わせてカスタマイズすることが大切です。面接対策タブから練習してみましょう！` },
+  { triggers: ['志望動機','なぜ当社'], response: `志望動機を差別化するには「3C分析」が効果的です！\n\n**Company（企業）**: 御社ならではの強み・ビジョン\n**Career（あなた）**: 自分の強み・やりたいこと  \n**Connection（接点）**: この2つがどう交わるか\n\nまた、企業の最新ニュースやプレスリリースを引用すると「本気度」が伝わります。具体的な企業名があれば一緒に考えますよ！` },
+  { triggers: ['転職理由','退職理由','辞めた理由'], response: `転職理由はネガティブな表現を避けることが大切です！\n\n**NGパターン** ❌\n- 給料が低い\n- 上司と合わない\n- 残業が多い\n\n**OKパターン** ✅\n「現職で〜を学んだ。さらに〜に挑戦したい。御社で〜ができると感じた」\n\n「逃げ」ではなく「向かう先」を語るのがポイントです！` },
+  { triggers: ['年収','給与','交渉'], response: `年収交渉のポイントです！\n\n**タイミング**: 内定後の面談が最適\n**準備**: 現職年収・市場相場の把握\n**伝え方**: 「〜万円を希望します。これは現職の〜万円と市場相場を考慮したものです」\n\n**注意**: 最初の面接で年収の話を出すのは印象が悪くなることも。選考が進んだ後に話しましょう！` },
+  { triggers: ['面接','練習','対策'], response: `面接対策の優先順位をお伝えします！\n\n**必須準備** 🎯\n1. 自己紹介（1分・2分の両バージョン）\n2. 志望動機（企業別にカスタマイズ）\n3. 強み・弱み（具体エピソード付き）\n4. 逆質問（2〜3個）\n\n**練習方法**: このアプリの「面接対策」タブで模範回答を確認しながら、声に出して練習してみてください。録音すると客観的に評価できます！` },
+  { triggers: ['書類','履歴書','職務経歴書','ES'], response: `書類選考を通過するコツです！\n\n**職務経歴書のポイント** 📄\n1. **数字で実績を示す**: 「〜%向上」「〜万円削減」\n2. **動詞を明確に**: 「担当した」→「主導した」「提案・実行した」\n3. **応募企業に合わせる**: JD（求人票）のキーワードを意識\n4. **1〜2ページに収める**: 読みやすさが重要\n\n求人管理タブで応募状況を管理しながら進めましょう！` },
+  { triggers: ['モチベ','やる気','疲れ','つらい','つらい','しんどい'], response: `転職活動は本当に大変ですよね。気持ちを吐き出してくれてありがとうございます。\n\n**少し視野を広げてみましょう** 💪\n- 不採用 = あなたの否定ではなく「ミスマッチ」\n- 転職活動の平均期間は3〜6ヶ月\n- 1社受かれば良い（100社落ちても1社受かれば転職できる）\n\n**おすすめ**: 今日は1つだけ、「絶対やる」タスクを決めてみてください。小さな前進が積み重なります。ダッシュボードで活動を可視化して、自分の頑張りを認めてあげましょう！` },
+  { triggers: ['スケジュール','スケジュール管理','時間'], response: `転職活動のスケジュール管理についてアドバイスします！\n\n**週間ルーティン例** 📅\n- 月・水: 求人サーチ・書類準備\n- 火・木: 企業研究・OB訪問\n- 金: 面接（可能であれば）\n- 土: 自己分析・面接練習\n- 日: 翌週の計画・振り返り\n\nカレンダータブでGoogleカレンダーと連携すると、面接日程を一元管理できます！` },
+];
+
+const DEFAULT_RESPONSES = [
+  '転職活動を全力でサポートします！具体的にどのような点でお悩みですか？\n\n例えば「面接対策」「志望動機の書き方」「年収交渉」など、もう少し詳しく教えていただけると的確なアドバイスができます。',
+  'なるほど、その点についてアドバイスできます！\n\nまず現状を整理してみましょう。今の転職活動でどのフェーズ（書類選考・面接・内定交渉）に一番課題を感じていますか？',
+  '大切なポイントですね。転職活動で一番重要なのは「継続」することです。\n\n今日のタスクをチェックしながら、少しずつ前に進んでいきましょう！ダッシュボードで活動の可視化もできますよ。',
+];
+
+let advisorTyping = false;
+
+function renderAdvisor() {
+  renderChatHistory();
+  renderDailyTodos();
+  renderSkillTags();
+  renderScoreBreakdown();
+  if (data.chatHistory.length === 0) {
+    appendAdvisorMessage(`こんにちは！転職活動キャリアアドバイザーです 👋\n\n転職活動を全力でサポートします。以下のような相談が得意です：\n\n• 📝 自己PR・志望動機の書き方\n• 🎯 面接対策・質問への回答\n• 💰 年収交渉のタイミングと方法\n• 📊 転職スケジュールの立て方\n• 💪 モチベーション維持のコツ\n\nどんなことでも気軽に相談してください！`);
+  }
+}
+
+function renderChatHistory() {
+  const el = document.getElementById('chat-messages');
+  el.innerHTML = '';
+  data.chatHistory.forEach(msg => {
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + msg.role;
+    div.innerHTML = `
+      <div class="chat-avatar ${msg.role}">${msg.role === 'advisor' ? '🤝' : '👤'}</div>
+      <div class="chat-bubble ${msg.role}">${msg.text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/•/g,'·')}</div>`;
+    el.appendChild(div);
+  });
+  el.scrollTop = el.scrollHeight;
+}
+
+function appendAdvisorMessage(text) {
+  data.chatHistory.push({ role: 'advisor', text });
+  const el = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg advisor';
+  div.innerHTML = `
+    <div class="chat-avatar advisor">🤝</div>
+    <div class="chat-bubble advisor">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/•/g,'·')}</div>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  saveData();
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg || advisorTyping) return;
+  data.chatHistory.push({ role: 'user', text: msg });
+  const el = document.getElementById('chat-messages');
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-msg user';
+  userDiv.innerHTML = `<div class="chat-avatar user">👤</div><div class="chat-bubble user">${escHtml(msg).replace(/\n/g,'<br>')}</div>`;
+  el.appendChild(userDiv);
+  input.value = '';
+  input.style.height = 'auto';
+  el.scrollTop = el.scrollHeight;
+  advisorTyping = true;
+  setTimeout(() => {
+    const response = getAdvisorResponse(msg);
+    appendAdvisorMessage(response);
+    addActivity('prep', `アドバイザーに相談: "${msg.slice(0,20)}..."`);
+    saveData();
+    advisorTyping = false;
+  }, 700 + Math.random() * 600);
+}
+
+function getAdvisorResponse(msg) {
+  const lower = msg.toLowerCase();
+  for (const resp of ADVISOR_RESPONSES) {
+    if (resp.triggers.some(t => lower.includes(t))) return resp.response;
+  }
+  return DEFAULT_RESPONSES[Math.floor(Math.random() * DEFAULT_RESPONSES.length)];
+}
+
+function chatKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function renderDailyTodos() {
+  const defaultTodos = [
+    { id: 't1', text: '新着求人を3件チェックする', done: false },
+    { id: 't2', text: '面接の自己紹介を声に出して練習', done: false },
+    { id: 't3', text: '気になる企業の企業研究を1社する', done: false },
+    { id: 't4', text: '職務経歴書を見直す', done: false },
+    { id: 't5', text: '転職サイトのプロフィールを更新する', done: false },
+  ];
+  const todayKey = new Date().toISOString().slice(0, 10);
+  if (!data.todos[todayKey]) data.todos[todayKey] = defaultTodos.map(t => ({ ...t }));
+  const todos = data.todos[todayKey];
+  const done = todos.filter(t => t.done).length;
+  const pct = Math.round((done / todos.length) * 100);
+  document.getElementById('daily-todos').innerHTML = todos.map(t => `
+    <div class="todo-item" onclick="toggleTodo('${todayKey}','${t.id}')">
+      <div class="todo-check ${t.done ? 'done' : ''}">${t.done ? '✓' : ''}</div>
+      <span class="todo-text ${t.done ? 'done' : ''}">${t.text}</span>
+    </div>`).join('');
+  document.getElementById('todo-progress-text').textContent = pct + '%';
+  document.getElementById('todo-progress-bar').style.width = pct + '%';
+}
+
+function toggleTodo(dateKey, id) {
+  const todos = data.todos[dateKey];
+  if (!todos) return;
+  const t = todos.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveData(); renderDailyTodos(); updateScore(); }
+}
+
+function renderSkillTags() {
+  const defaults = ['コミュニケーション','問題解決','チームワーク','リーダーシップ','データ分析','プロジェクト管理','資料作成','交渉力','語学','業界知識'];
+  if (!data.skills.length) data.skills = defaults.slice(0, 5);
+  const all = [...new Set([...data.skills, ...defaults])];
+  document.getElementById('skill-tags').innerHTML = all.map(s => `
+    <span class="skill-tag ${data.skills.includes(s) ? 'active' : ''}" onclick="toggleSkill('${s}')">${s}</span>`).join('');
+}
+
+function toggleSkill(s) {
+  if (data.skills.includes(s)) data.skills = data.skills.filter(x => x !== s);
+  else data.skills.push(s);
+  saveData();
+  renderSkillTags();
+  updateScore();
+}
+
+function updateScore() {
+  const total = data.jobs.filter(j => j.status !== 'wishlist').length;
+  const skills = data.skills.length;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const todoDone = data.todos[todayKey] ? data.todos[todayKey].filter(t => t.done).length : 0;
+  const score = Math.min(100, Math.round(20 + total * 3 + skills * 2 + todoDone * 4));
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-bar').style.width = score + '%';
+}
+
+function renderScoreBreakdown() {
+  const items = [
+    { label: '応募数', score: Math.min(100, data.jobs.filter(j=>j.status!=='wishlist').length * 10), color: 'var(--blue)' },
+    { label: 'スキル登録', score: Math.min(100, data.skills.length * 10), color: 'var(--green)' },
+    { label: '面接対策', score: data.activities.filter(a=>a.type==='prep').length > 0 ? 80 : 20, color: 'var(--gold)' },
+  ];
+  document.getElementById('score-breakdown').innerHTML = items.map(i => `
+    <div>
+      <div class="progress-bar-label"><span style="font-size:.72rem;color:var(--t4)">${i.label}</span><span style="font-size:.72rem;color:var(--t4)">${i.score}%</span></div>
+      <div class="progress-bar"><div class="progress-bar-fill" style="width:${i.score}%;background:${i.color}"></div></div>
+    </div>`).join('');
+}
+
+// ==================== EXPORT ====================
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `job-tracker-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  notify('データをエクスポートしました', 'success');
+}
+
+// ==================== UTILS ====================
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ==================== INIT ====================
+function init() {
+  loadData();
+  if (data.gcalConnected) gcalConnected = true;
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+  document.getElementById('user-name').textContent = data.userName || '転職活動中';
+  // seed demo data if empty
+  if (!data.jobs.length) seedDemoData();
+  renderDashboard();
+  renderKanban();
+}
+
+function seedDemoData() {
+  const now = new Date();
+  const jobs = [
+    { id: '1', company: '株式会社テックスタート', title: 'フロントエンドエンジニア', salary: '700万円', work: 'フルリモート', status: 'interview', priority: 'high', url: '', note: '技術スタック: React, TypeScript', createdAt: new Date(now - 86400000*3).toISOString(), updatedAt: new Date(now - 86400000*2).toISOString() },
+    { id: '2', company: '株式会社グロースベンチャー', title: 'プロダクトマネージャー', salary: '800万円', work: 'ハイブリッド', status: 'applied', priority: 'high', url: '', note: 'Series B', createdAt: new Date(now - 86400000*5).toISOString(), updatedAt: new Date(now - 86400000*5).toISOString() },
+    { id: '3', company: 'メガ商事株式会社', title: 'DXプロジェクトリーダー', salary: '650万円', work: '出社', status: 'wishlist', priority: 'medium', url: '', note: '', createdAt: new Date(now - 86400000*1).toISOString(), updatedAt: new Date(now - 86400000*1).toISOString() },
+    { id: '4', company: '株式会社スケールアップ', title: 'エンジニアリングマネージャー', salary: '900万円', work: 'フルリモート', status: 'applied', priority: 'high', url: '', note: '上場企業', createdAt: new Date(now - 86400000*7).toISOString(), updatedAt: new Date(now - 86400000*7).toISOString() },
+    { id: '5', company: '株式会社レガシーシステム', title: 'システムエンジニア', salary: '500万円', work: '出社', status: 'rejected', priority: 'low', url: '', note: 'スキルマッチせず', createdAt: new Date(now - 86400000*10).toISOString(), updatedAt: new Date(now - 86400000*8).toISOString() },
+  ];
+  data.jobs = jobs;
+  const hm = {};
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    if (Math.random() > 0.4) hm[key] = Math.floor(Math.random() * 5) + 1;
+  }
+  data.heatmap = hm;
+  data.activities = [
+    { type: 'interview', text: '株式会社テックスタートの一次面接を通過', time: new Date(now - 86400000*2).toISOString() },
+    { type: 'applied', text: '株式会社グロースベンチャー（プロダクトマネージャー）を追加', time: new Date(now - 86400000*5).toISOString() },
+    { type: 'applied', text: '株式会社スケールアップ（エンジニアリングマネージャー）を追加', time: new Date(now - 86400000*7).toISOString() },
+    { type: 'rejected', text: '株式会社レガシーシステムから不採用通知', time: new Date(now - 86400000*8).toISOString() },
+    { type: 'prep', text: '面接練習：自己紹介・キャリアカテゴリ', time: new Date(now - 86400000*1).toISOString() },
+  ];
+  const interview = new Date(now); interview.setDate(now.getDate() + 3);
+  const deadline = new Date(now); deadline.setDate(now.getDate() + 7);
+  data.events = [
+    { id: 'e1', title: 'テックスタート 二次面接', date: interview.toISOString().slice(0,10), time: '14:00', type: 'interview', note: 'Zoom' },
+    { id: 'e2', title: 'グロースベンチャー 応募締切', date: deadline.toISOString().slice(0,10), time: '', type: 'deadline', note: '' },
+  ];
+  data.skills = ['React', 'TypeScript', 'プロジェクト管理', 'コミュニケーション', 'リーダーシップ'];
+  data.todos = {};
+  saveData();
+}
+
+init();
+</script>
+</body>
+</html>
